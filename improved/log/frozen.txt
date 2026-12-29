@@ -1,0 +1,90 @@
+Frozen note, study 499 (CEA and European Commission, "The Impact of Artificial Intelligence on the Future of Workforces in the EU and the USA", 2022)
+Clock (from `date`, pasted as printed): Tue Dec 29 04:07:50 PST 2026
+
+MAIN OUTPUT
+Figure 3, PDF page 12, "Percentage of firms and workers with some AI Adoption", source "Annual Business Survey 2019; CEA calculations".
+38 drawn bars: for each of 19 sectors, the percent of firms (dark) and of workers (blue). No value is printed anywhere in the report.
+Text on PDF page 11 about the figure (side checks), in our words: firms in information, professional services, management and finance
+adopt AI most often; workers in retail trade, transportation and utilities are more exposed to AI than the average worker.
+
+TARGET: THE BARS READ FROM THE DRAWING
+Method: code/read_figure.py takes the one raster image embedded on PDF page 12 (1157 x 842 pixels), finds the six grid lines (0 to 25) by
+their darkness-weighted centre in the margin left of the first bar, fits pixel row to value (14.231 pixels per percentage point; largest
+residual of the fit 0.007 point), and reads each bar top with sub-pixel coverage of its anti-aliased top row (median over the inner columns).
+Readings (out/figure_read.tsv), firms / workers:
+Agriculture 1.51/2.32; Arts and Entertainment 1.62/6.91; Construction 1.71/3.82; Other Services 1.82/6.12; Mining 1.92/16.02;
+Accom. and Food Services 2.02/2.90; Wholesale trade 2.20/10.31; Retail trade 2.41/22.51; Transportation 2.51/23.49;
+Administrative Services 2.71/5.92; Utilities 2.82/23.41; Educational services 2.90/8.10; Manufacturing 3.02/17.21; Heath Care 3.33/2.51;
+Real Estate 3.41/4.52; Finance 4.52/16.82; Management 4.52/22.79; Professional Services 5.62/18.21; Information 6.70/22.41.
+Reading error: plus or minus 0.10 percentage point for every bar (about 1.4 pixels: half a pixel for the edge, the anti-aliasing, and a
+possible snap of the plotting program to whole pixels; the readings sit 0.01 to 0.03 above multiples of 0.1, consistent with that).
+
+MATCH RULE (decided before any value of the table was seen)
+A bar matches when our value lies within 4 percent of the reading (relative, in levels) OR within the reading error of 0.10 point, whichever
+band is larger. (The brief's "round to the printed digits" clause cannot apply: no digits are printed; the lead's launch message sets this
+rule for drawn bars.) The figure matches only when all 38 bars match (improvement answer 183, row 3572). If only an alternative reading
+matches, the primary decides and the report says so. Level if all 38 match: 7 (shares published by a statistical agency are raw data,
+improvement answer 11; a drawn target keeps 7, answer 183). Any bar missing: 5 (as 3466), with the misses listed.
+
+INPUT
+U.S. Census Bureau, Annual Business Survey, Technology Characteristics of Businesses, table AB1800TCB01A ("Extent of technology use of employer
+firms by 2-digit NAICS for the US and states"), data year 2018 (the 2019 survey; YEAR column = 2018), file
+https://www2.census.gov/programs-surveys/abs/data/2018/AB1800TCB01A.zip (936 KB, posted 2021-03-11), member AB1800TCB01A.dat (pipe separated).
+sha256 zip 722be585de0c73dbdfa105399d88a625c6ff9aaca529a69968d4914274a79393; .dat a2458aa0bc1df552e1ad1e177427dc4654e98eb5ab99ec0fabdb02b54b05c453.
+Why this file and not the API: the API (api.census.gov/data/2018/abstcb) now answers every data query from this machine with a redirect to its
+"missing key" page (HTTP 302, header x-datawebapi-keyerror: 1; tried on this table and on an ACS query); a key needs a sign-up, which our rules
+forbid. The zip is the same table from the same agency. Why data year 2018: the report says "2019 ABS module" (PDF page 11) and that
+Acemoglu et al. (2022) use it; the ABS data folder for data year 2019 holds no technology tables.
+What I saw of the file before this note: the header, the YEAR column (2018) and the TECHUSE codes and labels. No count and no percent.
+
+CHOICES
+C1 Technology rows that count as AI: TECHUSE codes T1E03B.., "Artificial Intelligence". The 2019 survey lists one AI row; the other four
+   technologies (cloud, specialized software, robotics, specialized equipment) are not AI.
+C2 "Some AI adoption" (primary): Low use + Moderate use + High use (T1E03B03, B04, B05). Reason: the report's construct on the same survey is
+   use of AI in production: 3.2 percent of US firms using AI in their processes and methods, and 12.6 percent of workers employed at
+   firms using AI (Acemoglu et al. 2022, quoted on PDF page 11; in our words); "some" adoption reads as any level of use, low included. "Tested,
+   but did not use in production or service" is by its label not use.
+   Alternatives named now, reported as diagnostics only: A1 add "Tested" (B02); A2 moderate + high only (B04, B05).
+C3 Denominator (primary): the agency's own published percents. Firms bar = FIRMPDEMP_PCT(B03) + FIRMPDEMP_PCT(B04) + FIRMPDEMP_PCT(B05);
+   workers bar = EMP_PCT of the same three rows. Reason: the source line links the public ABS tables page; "CEA calculations" on a public
+   table most plainly means adding the table's categories of use. Whatever denominator the agency uses is kept.
+   Alternatives, diagnostics only, from counts (FIRMPDEMP, EMP): D1 over the sum of the six answers (did not use, tested, low, moderate, high,
+   don't know); D2 over the six answers less "don't know"; D3 over the row "Total Reporting" (BA9); D4 over the row "Total use" (B99).
+   The code also reports which count denominator reproduces the published percent (diagnostic).
+C4 Workers: employees (EMP, number of paid employees) of firms in the adopting categories over employees of all firms in the denominator,
+   i.e. EMP_PCT summed as in C3. Not payroll, not sales.
+C5 Geography and size: United States (GEO_ID 0100000US), all firm sizes (the table has no size split), YEAR 2018.
+C6 Sectors: 2-digit NAICS 2017, the 19 of the figure: 11 Agriculture (ABS excludes farms, so this is forestry, fishing and support), 21 Mining,
+   22 Utilities, 23 Construction, 31-33 Manufacturing, 42 Wholesale trade, 44-45 Retail trade, 48-49 Transportation, 51 Information,
+   52 Finance, 53 Real Estate, 54 Professional Services, 55 Management, 56 Administrative Services, 61 Educational services, 62 Health care
+   ("Heath Care" in the figure), 71 Arts and Entertainment, 72 Accommodation and food services, 81 Other services. Code 99 (not classified)
+   and the total "00" are not bars; the total is used for the "than average" side check.
+C7 Suppressed cells ("S" or blank flags): a bar with a suppressed percent in any of its three rows is computed from counts over the
+   denominator that reproduces the published percents in the other sectors, if counts are published; otherwise it is "not computable" and
+   reported. If several bars are not computable the figure cannot be given and the build stops.
+C8 Rounding: none; values kept as computed from the table's percents (which the agency prints at one decimal).
+
+SIDE CHECKS (do not decide the level; misses reported)
+S1 Order: the figure orders sectors by the firm bar from low to high; our firm values in that order should be non-decreasing up to ties
+   within the reading error.
+S2 Information, Professional Services, Management and Finance are the four highest firm shares.
+S3 Retail trade, Transportation and Utilities have worker shares above the all-sector total (NAICS 00) under the primary reading.
+
+TESTS THAT MUST FAIL (planted errors)
+T1 Using "Tested" instead of "High use" in the sum (wrong filter) must move at least one bar out of its band.
+T2 Taking the workers bar from payroll percent (PAYANN_PCT) or firms percent in place of EMP_PCT (wrong variable) must fail.
+T3 Swapping two sector codes (wrong merge key, e.g. 52 and 53) must fail.
+T4 The figure reader must reproduce its readings from the PDF in a clean copy.
+
+ADDED AFTER THE FIRST RUN (Tue Dec 29 04:09:24 PST 2026). The frozen text above is unchanged.
+- The first run of the primary reading gave values for every sector, but five sectors have a suppressed cell among the three rows
+  (High use in 11, 22 (flag D), 61 and 71; Moderate use in 81). Their counts are suppressed too (published as 0 with a flag), so by C7 these
+  ten bars are "not computable" under the primary reading as frozen.
+- While reading those cells I saw that the row T1E03B99, labelled "Total use", is not a total of answers as I had guessed when naming D4,
+  but the agency's own count and percent of firms (and employees) with low, moderate or high use, suppressed cells included; T1E03BA9
+  ("Total Reporting") is the 100 percent base of every published percent. This row was seen after the primary result. It is reported as a
+  diagnostic, R99: firms bar = FIRMPDEMP_PCT(B99), workers bar = EMP_PCT(B99). It is the same construct as C2 and the same denominator as C3;
+  the code checks that its counts equal the sum of the three use rows wherever none is suppressed.
+- The level stays with the primary reading as frozen; the report gives both and puts the choice to the project lead.
+
+Note of the public copy: two quotations of the report (PDF page 11) are given here in our words; the working copy of this note quotes them.

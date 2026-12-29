@@ -1,0 +1,6 @@
+file	address	date	sha256
+AB1800TCB01A.zip	https://www2.census.gov/programs-surveys/abs/data/2018/AB1800TCB01A.zip	2026-12-29	722be585de0c73dbdfa105399d88a625c6ff9aaca529a69968d4914274a79393
+meta/ABS2018-tech-methodology.pdf	https://www2.census.gov/programs-surveys/abs/data/2018/2018-Annual-Business-Survey-Technology-Tables-Methodology.pdf	2026-12-29	97ec4c349bbdbd3a7a4396f532efdb22d76d1203027114b0aaa8830656a1b01f
+meta/variables.json	https://api.census.gov/data/2018/abstcb/variables.json	2026-12-29	8f9c7580ec2dd649f9c5919c13af36a3d308fdc01d53b062f13befdbb497ed89
+meta/TECHUSE.json	https://api.census.gov/data/2018/abstcb/variables/TECHUSE.json	2026-12-29	1140496da057016fae28cdd703e9e27914ec38d21690f2f38d62f85fb7f7dc03
+the report (not held here)	https://bidenwhitehouse.archives.gov/wp-content/uploads/2022/12/TTC-EC-CEA-AI-Report-12052022-1.pdf	2026-11-17	ff9e9fa9383a4b897ba0c31deffc22fb08541b5c117f8718926f711d2df4ccc0

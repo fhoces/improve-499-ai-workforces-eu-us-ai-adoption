@@ -1,0 +1,10 @@
+choice	option used	alternatives (diagnostics)	place in the report
+which survey and table	ABS 2019 survey (data year 2018), table AB1800TCB01A, United States	none (data year 2019 has no technology tables)	PDF page 11 ("2019 ABS module"), page 12 source line
+which technology rows are AI	"Artificial Intelligence" rows of the extent-of-use question	none	not stated; the table has one AI row
+what "some AI adoption" means	low + moderate + high use	A1 add "tested"; A2 moderate + high only	figure title (PDF page 12); Acemoglu et al. (2022) sentences on PDF page 11
+denominator	the agency's published percents (base: firms or employees that reported, "Total Reporting")	D1 counts over the six answers; D2 counts less "don't know"	not stated
+how workers are counted	employees of adopting firms over employees of all reporting firms (EMP_PCT)	payroll (used only as a planted error)	figure legend "Workers"
+withheld cells	a bar with a withheld cell among its three rows is not computable	R99: the agency's own "Total use" row (seen after the first run)	not stated
+sectors	19 two-digit NAICS 2017 sectors as labelled; 11 excludes farms in the ABS	none	figure axis labels
+target values	bars read by pixel from the embedded image; reading error 0.10 point	none	PDF page 12
+match rule	within max(4 percent, 0.10 point) for each bar; all 38 bars must match	none	frozen note
